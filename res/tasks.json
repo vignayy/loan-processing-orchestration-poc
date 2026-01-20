@@ -1,0 +1,26 @@
+[
+  {
+    "name": "fetch_user_details",
+    "retryCount": 3,
+    "timeoutSeconds": 300,
+    "responseTimeoutSeconds": 180,
+    "retryLogic": "FIXED",
+    "retryDelaySeconds": 10
+  },
+  {
+    "name": "calculate_loan_eligibility",
+    "retryCount": 3,
+    "timeoutSeconds": 300,
+    "responseTimeoutSeconds": 180, 
+    "retryLogic": "FIXED",
+    "retryDelaySeconds": 10
+  },
+  {
+    "name": "send_notification",
+    "retryCount": 3,
+    "timeoutSeconds": 300,
+    "responseTimeoutSeconds": 180,
+    "retryLogic": "FIXED",
+    "retryDelaySeconds": 10
+  }
+]

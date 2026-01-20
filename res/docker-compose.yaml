@@ -1,0 +1,10 @@
+services:
+  conductor:
+    image: orkesio/orkes-conductor-community-standalone:latest
+    container_name: conductor-standalone
+    ports:
+      - "8080:8080" # The API Port
+      - "5000:5000" # The UI Port
+    environment:
+      # Memory limit to prevent crashing on your Air
+      - "JAVA_OPTS=-Xms512m -Xmx1024m"

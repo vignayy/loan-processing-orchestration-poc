@@ -1,0 +1,99 @@
+{
+  "name": "loan_processing_poc",
+  "description": "Loan Processing with SLA Timer",
+  "version": 1,
+  "tasks": [
+    {
+      "name": "parallel_data_fetch",
+      "taskReferenceName": "fork_ref",
+      "type": "FORK_JOIN",
+      "forkTasks": [
+        [
+          {
+            "name": "fetch_user_details",
+            "taskReferenceName": "fetch_user_ref",
+            "inputParameters": {
+              "accountId": "${workflow.input.accountId}"
+            },
+            "type": "SIMPLE"
+          }
+        ],
+        [
+          {
+            "name": "call_credit_bureau",
+            "taskReferenceName": "credit_bureau_ref",
+            "inputParameters": {
+              "http_request": {
+                "uri": "https://jsonplaceholder.typicode.com/users/1",
+                "method": "GET"
+              }
+            },
+            "type": "HTTP"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "join_data",
+      "taskReferenceName": "join_ref",
+      "type": "JOIN",
+      "joinOn": [
+        "fetch_user_ref",
+        "credit_bureau_ref"
+      ]
+    },
+    {
+      "name": "calculate_loan_eligibility",
+      "taskReferenceName": "calculate_loan_ref",
+      "inputParameters": {
+        "userDetails": "${fetch_user_ref.output}",
+        "creditBureauData": "${credit_bureau_ref.output.response.body}"
+      },
+      "type": "SIMPLE"
+    },
+    {
+      "name": "eligibility_decision",
+      "taskReferenceName": "decision_ref",
+      "inputParameters": {
+        "eligibilityStatus": "${calculate_loan_ref.output.eligibility}"
+      },
+      "type": "SWITCH",
+      "evaluatorType": "value-param",
+      "expression": "eligibilityStatus",
+      "decisionCases": {
+        "APPROVED": [
+          {
+            "name": "wait_for_manager",
+            "taskReferenceName": "manager_approval_ref",
+            "type": "WAIT",
+            "inputParameters": {
+              "duration": "90 seconds"
+            }
+          },
+          {
+            "name": "send_notification",
+            "taskReferenceName": "notify_approved",
+            "inputParameters": {
+              "email": "user@example.com",
+              "subject": "Congratulations! Loan Approved"
+            },
+            "type": "SIMPLE"
+          }
+        ],
+        "REJECTED": [
+           {
+            "name": "send_notification",
+            "taskReferenceName": "notify_rejected",
+            "inputParameters": {
+              "email": "user@example.com",
+              "subject": "Sorry, Loan Rejected"
+            },
+            "type": "SIMPLE"
+          }
+        ]
+      }
+    }
+  ],
+  "inputParameters": ["accountId"],
+  "schemaVersion": 2
+}
